@@ -22,7 +22,6 @@
 <body>
 <div id="startskarm">
   <div class="startinre">
-    <img id="startkotte" src="kotten/hej.svg" alt="Kotten vinkar" width="140" height="140">
     <h1>Kemikollen</h1>
     <p class="starttext">Reklam säger att schampot är kemikaliefritt och att medlet är naturligt. Men vad betyder orden, och vem ska man tro på? Läs frågan, lyssna om du vill, och tryck på svaret som stämmer. Nivå 1 handlar om orden i reklamen: kemikaliefri, naturligt, effektivare, testat av experter och fri från. Nivå 2 handlar om källan: myndigheter som Livsmedelsverket och EFSA, forskningsöversikter, djurstudier och anonyma kommentarer. Nivå 3 handlar om risk och ställning: dos och exponering, argument som går att kontrollera och vad som får dig att ändra dig. Ett fel kostar ingenting: du får en ledtråd, och efter två försök lyser rätt svar.</p>
     <button id="spela" class="play" type="button">Spela</button>
@@ -31,7 +30,7 @@
       <h2>För dig som är vuxen</h2>
       <p><strong>Lgr22, kemi åk 7–9:</strong> ”Informationssökning, kritisk granskning och användning av information som rör kemi. Argumentation och ställningstaganden i aktuella frågor som rör miljö och hälsa.” (KE.7-9.2.3)</p>
       <p>Appen tränar kunskapskravet i tre nivåer med fem uppgifter i varje. Nivå 1 låter eleven syna kemiska påståenden i reklam: vad ”kemikaliefri” och ”naturligt” egentligen säger, varför en effektivitetsjämförelse behöver ett ”än vad”, och varför ”testat av experter” utan källa inte går att kontrollera. Nivå 2 handlar om att välja och värdera källa: myndighetssammanställningar från Livsmedelsverket och EFSA, forskningsöversikter, en enstaka djurstudie med hög dos, och anonyma kommentarer. Nivå 3 handlar om risk och ställningstagande: skillnaden mellan fara och risk, dos och exponering, att många små källor kan summeras, och vad som ska få en att ändra sin åsikt. Varje svar följs av en förklaring som skrivs och läses upp, så att eleven får själva tankegången och inte bara rätt bokstav.</p>
-      <p>Varje fråga har en egen bild som ritas i koden – inga foton. Kotten är Skolappars maskot. Svaren står i ny ordning varje gång. Frågorna läses upp med förinspelad röst och står också skrivna, så appen fungerar med ljudet avstängt. Inga konton, ingen reklam, inga länkar ut och inga uppgifter om barn.</p>
+      <p>Varje fråga har en egen bild som ritas i koden – inga foton. Appen är för åk 7–9 och har därför ingen Kotten-figur, bara Skolappars hemknapp i hörnet uppe till vänster. Svaren står i ny ordning varje gång. Frågorna läses upp med förinspelad röst och står också skrivna, så appen fungerar med ljudet avstängt. Inga konton, ingen reklam, inga länkar ut och inga uppgifter om barn.</p>
       <p class="rost">Röst: omni (Shipholms rösttjänst). Fakta: Lgr22 och Skolverkets kursplan för kemi åk 7–9, Livsmedelsverket, EFSA och Kemikalieinspektionen.</p>
     </div>
     <p class="version">Version 3 · uppdaterad 2026-12-13</p>
@@ -49,7 +48,6 @@
   <p id="fragText" aria-live="polite"></p>
   <div id="scen">
     <canvas id="duk" role="img" aria-label="Tecknad bild till frågan"></canvas>
-    <img id="kotte" src="kotten/granskar.svg" alt="" aria-hidden="true">
   </div>
   <div id="svar"></div>
   <p id="svarText" aria-live="polite"></p>
@@ -58,7 +56,7 @@
 
 <div id="ruta" hidden>
   <div class="ruteinre">
-    <img id="rutaKotte" src="kotten/jublar.svg" alt="Kotten jublar" width="150" height="150">
+    <p id="rutaStjarna" aria-hidden="true">★</p>
     <p id="rutaText"></p>
     <p id="rutaSiffra"></p>
     <button id="rutaKnapp" type="button" aria-label="Fortsätt">▶</button>

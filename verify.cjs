@@ -71,9 +71,11 @@ if (!/function blanda\(/.test(appJs) || !/blanda\(u\.svar\.map/.test(appJs)) fel
 }
 /* every task's picture is drawn by app.js */
 alla.forEach((u, i) => { if (u.bild && !new RegExp('\\b' + u.bild + ':\\s*\\{').test(appJs)) fel.push(`uppgift ${i + 1}: bilden ${u.bild} ritas inte i app.js`); });
-/* the official Kotten, not a home-made one */
-['hej', 'granskar', 'godkand', 'jublar'].forEach((k) => {
-  if (!fs.existsSync(path.join(__dirname, 'public/kotten', k + '.svg'))) fel.push(`public/kotten/${k}.svg saknas`);
+/* åk 7–9: no Kotten figure in the app – only the site's home button from kotten.js */
+if (fs.existsSync(path.join(__dirname, 'public/kotten'))) fel.push('public/kotten/ finns – åk 7–9 ska inte ha någon Kotten-figur');
+['public/app.js', 'public/index.html', 'public/styles.css'].forEach((f) => {
+  const txt = fs.readFileSync(path.join(__dirname, f), 'utf8').replace(/https:\/\/www\.skolappar\.org\/kotten\.js/g, '');
+  if (/kotten\/|<svg[^>]*Kotten|id="(start|ruta)?kott/i.test(txt)) fel.push(`${f}: en Kotten-figur i appen (åk 7–9 ska inte ha någon)`);
 });
 
 /* fakta som appen påstår, kontrollerade mot kända värden */

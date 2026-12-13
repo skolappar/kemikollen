@@ -1,7 +1,8 @@
 /* app.js – Kemikollen. Granska kemiska påståenden i reklam, värdera källor och ta
    ställning i frågor om miljö och hälsa. Kemi åk 7–9 (Lgr22 KE.7-9.2.3).
-   Each task has its own picture drawn in code on a canvas; Kotten is Skolappar's
-   mascot (public/kotten/*.svg). No speech synthesis – only pre-recorded mp3 files
+   Each task has its own picture drawn in code on a canvas. No Kotten figure in the app
+   (åk 7–9); only the site's home button, which kotten.js puts in the top-left corner.
+   No speech synthesis – only pre-recorded mp3 files
    through window.__rost. */
 (function () {
 'use strict';
@@ -30,26 +31,11 @@ function blanda(lista) {
   return ut;
 }
 
-/* ---------- Kotten: Skolappar's mascot, one picture per expression ---------- */
-const KOTTEN = { hej: 'Kotten vinkar', granskar: 'Kotten granskar', godkand: 'Kotten nickar', jublar: 'Kotten jublar' };
-Object.keys(KOTTEN).forEach(function (k) { const im = new Image(); im.src = 'kotten/' + k + '.svg'; });
-function kotten(el, uttryck, hoppa) {
-  const src = 'kotten/' + uttryck + '.svg';
-  if (el.getAttribute('src') !== src) el.setAttribute('src', src);
-  if (el.id !== 'kotte') el.setAttribute('alt', KOTTEN[uttryck]);
-  if (hoppa) {
-    el.classList.remove('hopp');
-    void el.offsetWidth; /* restart the animation */
-    el.classList.add('hopp');
-  }
-}
-
 /* ---------- canvas ---------- */
-/* Every picture is drawn in a 400 × 280 box, scaled to fit the scene. Kotten stands in the
-   scene's bottom-right corner, and the picture is fitted into the space beside or above it. */
+/* Every picture is drawn in a 400 × 280 box, scaled to fit the scene and centred in it. */
 const VW = 400, VH = 280;
 const BAKGRUND = { reklam: '#F7EFE2', kalla: '#EEF3F2', risk: '#F5EFE3' };
-let duk, ctx, scen, kotte;
+let duk, ctx, scen;
 let skala = 1; /* CSS px per unit of the 400 × 280 box */
 
 function layout() {
@@ -60,24 +46,8 @@ function layout() {
   const bw = Math.round(w * dpr), bh = Math.round(h * dpr);
   if (duk.width !== bw) duk.width = bw;
   if (duk.height !== bh) duk.height = bh;
-  /* Kotten: as big as the scene allows, at least 72 px */
-  const ks = Math.round(Math.min(h - 8, Math.max(72, Math.min(h * 0.62, w * 0.24, 190))));
-  kotte.style.width = ks + 'px';
-  kotte.style.height = ks + 'px';
-  /* Kotten beside the picture (wide scenes) or below it (tall scenes), whichever lets
-     the picture be bigger */
-  const fri = w - ks * 0.9, friH = h - ks * 0.9;
-  const sBredvid = Math.min(fri / VW, h / VH), sUnder = Math.min(w / VW, friH / VH);
-  let s, ox, oy;
-  if (sUnder > sBredvid) {
-    s = sUnder;
-    ox = (w - VW * s) / 2;
-    oy = Math.max(0, (friH - VH * s) / 2);
-  } else {
-    s = sBredvid;
-    ox = Math.max(0, Math.min((w - VW * s) / 2, fri - VW * s));
-    oy = (h - VH * s) / 2;
-  }
+  const s = Math.min(w / VW, h / VH);
+  const ox = (w - VW * s) / 2, oy = (h - VH * s) / 2;
   skala = s;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = BAKGRUND[niva().scen] || '#F7EFE2';
@@ -712,7 +682,6 @@ function startaBild(tyst) {
   $('#svarText').textContent = '';
   $('#svarText').className = '';
   $('#nastarad').hidden = true;
-  kotten(kotte, 'granskar');
   const sc = SCENER[u.bild];
   if (sc) duk.setAttribute('aria-label', sc.alt);
   const rad = $('#svar');
@@ -753,7 +722,6 @@ function tryck(k, b) {
     b.classList.add('ratt');
     $('#svarText').textContent = u.bra;
     $('#svarText').className = 'ratt';
-    kotten(kotte, 'godkand', true);
     tala(u.bra);
     skicka('round_done', Math.round(((S.niva * 5 + S.i + 1) / D.ANTAL) * 100));
     visaPrickar();
@@ -799,7 +767,6 @@ function stegaVidare() {
 function klartNiva() {
   const sista = S.niva === D.nivaer.length - 1;
   $('#ruta').hidden = false;
-  kotten($('#rutaKotte'), sista ? 'jublar' : 'godkand');
   $('#rutaText').textContent = sista ? D.FRASER.klar : D.FRASER.klarniva;
   $('#rutaSiffra').textContent =
     'Du har ' + S.stjarnor.reduce(function (a, b) { return a + b; }, 0) + ' av ' + D.ANTAL + ' stjärnor';
@@ -818,7 +785,7 @@ function starta() {
 }
 
 function init() {
-  duk = $('#duk'); ctx = duk.getContext('2d'); scen = $('#scen'); kotte = $('#kotte');
+  duk = $('#duk'); ctx = duk.getContext('2d'); scen = $('#scen');
   $('#spela').addEventListener('click', starta);
   $('#ljud').addEventListener('click', function () {
     S.ljud = !S.ljud;
