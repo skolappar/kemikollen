@@ -6,7 +6,8 @@ require('./public/data.js');
 const D = globalThis.LF;
 const fel = [];
 
-/* handskrivet facit, oberoende av data.js: det rätta svaret först i varje rad */
+/* handskrivet facit, oberoende av data.js: det rätta svaret först i varje rad
+   (i data.js står svaren i en annan ordning) */
 const FACIT = [
   ['Ingenting – allt som finns är kemiska ämnen', 'Att flaskan inte innehåller något farligt', 'Att flaskan är gjord av glas'],
   ['Nej, naturen har många starka gifter', 'Ja, allt som växer är ofarligt', 'Ja, om det står på svenska'],
@@ -34,9 +35,13 @@ D.nivaer.forEach((nv, ni) => {
     if (u.svar.length !== 3) fel.push(`uppgift ${i + 1}: ${u.svar.length} svar`);
     if (new Set(u.svar).size !== u.svar.length) fel.push(`uppgift ${i + 1}: dubbelt svar`);
     if (!FACIT[i]) { fel.push(`uppgift ${i + 1}: saknar facit`); return; }
+    if (!Number.isInteger(u.ratt) || u.ratt < 0 || u.ratt >= u.svar.length) fel.push(`uppgift ${i + 1}: ratt ${u.ratt} pekar utanför svaren`);
     if (u.svar[u.ratt] !== FACIT[i][0]) fel.push(`uppgift ${i + 1}: rätt svar är inte facits första (${FACIT[i][0]})`);
     if (FACIT[i].length !== u.svar.length) fel.push(`uppgift ${i + 1}: facit och korten har olika många rader`);
-    FACIT[i].forEach((s, k) => { if (u.svar[k] !== s) fel.push(`uppgift ${i + 1} rad ${k + 1}: "${u.svar[k]}" ≠ facit "${s}"`); });
+    /* same answers as the key, in any order (the app shuffles them anyway) */
+    FACIT[i].forEach((s) => { if (!u.svar.includes(s)) fel.push(`uppgift ${i + 1}: facits svar "${s}" saknas`); });
+    u.svar.forEach((s) => { if (!FACIT[i].includes(s)) fel.push(`uppgift ${i + 1}: "${s}" står inte i facit`); });
+    if (!u.bild) fel.push(`uppgift ${i + 1}: saknar bild`);
     const ratt = u.svar[u.ratt];
     if (u.q.toLowerCase().includes(ratt.toLowerCase())) fel.push(`uppgift ${i + 1}: svaret står i frågan`);
     if (!u.bra || u.bra.length < 25) fel.push(`uppgift ${i + 1}: förklaringen för kort`);
@@ -45,6 +50,31 @@ D.nivaer.forEach((nv, ni) => {
   });
 });
 if (alla.length !== 15) fel.push(`antal uppgifter ${alla.length}, väntat 15`);
+
+/* the right answer must not always sit in the same place: in the data the positions vary,
+   and the app shuffles the buttons every time a task is shown */
+const plats = [0, 0, 0];
+alla.forEach((u) => { plats[u.ratt] = (plats[u.ratt] || 0) + 1; });
+plats.forEach((n, k) => { if (n < 3) fel.push(`rätt svar står på plats ${k + 1} bara ${n} gånger av ${alla.length}`); });
+const appJs = fs.readFileSync(path.join(__dirname, 'public/app.js'), 'utf8');
+if (!/function blanda\(/.test(appJs) || !/blanda\(u\.svar\.map/.test(appJs)) fel.push('app.js blandar inte svarsknapparna');
+/* simulate the app's shuffle: over many draws the right answer lands in every place */
+{
+  const m = appJs.match(/function blanda\([\s\S]*?\n\}/);
+  if (!m) fel.push('blanda() saknas i app.js');
+  else {
+    const blanda = new Function(m[0] + '\nreturn blanda;')();
+    const sett = [0, 0, 0];
+    for (let n = 0; n < 600; n++) sett[blanda([0, 1, 2]).indexOf(0)] += 1;
+    sett.forEach((n, k) => { if (n < 120) fel.push(`blanda(): rätt svar på plats ${k + 1} bara ${n} av 600 gånger`); });
+  }
+}
+/* every task's picture is drawn by app.js */
+alla.forEach((u, i) => { if (u.bild && !new RegExp('\\b' + u.bild + ':\\s*\\{').test(appJs)) fel.push(`uppgift ${i + 1}: bilden ${u.bild} ritas inte i app.js`); });
+/* the official Kotten, not a home-made one */
+['hej', 'granskar', 'godkand', 'jublar'].forEach((k) => {
+  if (!fs.existsSync(path.join(__dirname, 'public/kotten', k + '.svg'))) fel.push(`public/kotten/${k}.svg saknas`);
+});
 
 /* fakta som appen påstår, kontrollerade mot kända värden */
 const text = alla.map((u) => u.bra + ' ' + u.fel2 + ' ' + u.svar.join(' ')).join(' ');

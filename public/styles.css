@@ -20,7 +20,7 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer}
 /* ---------- startskärm ---------- */
 #startskarm{position:fixed;inset:0;display:grid;place-items:center;background:var(--papper);z-index:50;overflow:auto;padding:16px}
 .startinre{max-width:680px;width:100%;text-align:center;padding:8px 4px 20px}
-#startkotte svg{width:104px;height:104px;display:block;margin:0 auto 4px}
+#startkotte{width:140px;height:140px;display:block;margin:0 auto 4px}
 h1{font-size:2rem;margin:.2rem 0 .4rem;letter-spacing:.5px}
 .starttext{font-size:1.05rem;line-height:1.5;color:var(--ink);margin:.5rem 0;text-align:left}
 .starttext.liten{color:var(--damp);font-size:.95rem;text-align:center}
@@ -32,7 +32,8 @@ h1{font-size:2rem;margin:.2rem 0 .4rem;letter-spacing:.5px}
 .version{font-size:.8rem;color:var(--damp);margin:.7rem 0 0;text-align:center}
 
 /* ---------- HUD (Kottens hörn uppe till vänster lämnas tomt) ---------- */
-#hud{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 12px 6px 92px;flex-wrap:wrap}
+/* the HUD is at least 80 px high, so nothing below it reaches into the 80×80 corner */
+#hud{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 12px 6px 92px;flex-wrap:wrap;min-height:80px}
 #nivaKnapp{min-height:44px;min-width:110px;font-size:1rem;font-weight:600;background:#fff;border:2px solid var(--kant);border-radius:12px;padding:8px 16px;color:var(--ink)}
 .stjarna{color:var(--guld);font-size:1.4rem}
 #stjarnText{font-weight:700;font-size:1.2rem;min-width:1.4em}
@@ -43,14 +44,14 @@ h1{font-size:2rem;margin:.2rem 0 .4rem;letter-spacing:.5px}
 #ljud{min-width:48px;min-height:48px;font-size:1.3rem;background:#fff;border:2px solid var(--kant);border-radius:12px}
 
 /* ---------- spelplan ---------- */
-#spel{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;padding:6px 12px 12px 92px;min-height:0}
+#spel{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;padding:2px 12px 12px;min-height:0}
 #fragText{font-size:1.25rem;line-height:1.35;margin:2px 0 0;font-weight:600;max-width:980px}
 #scen{flex:1 1 auto;position:relative;min-height:150px;background:var(--papper);border:2px solid var(--kant);border-radius:16px;overflow:hidden}
-#duk{display:block;width:100%;height:100%}
-#kotte{position:absolute;width:54px;height:54px;right:8px;bottom:6px;pointer-events:none}
-#kotte svg{width:100%;height:100%;display:block}
-#kotte.hopp{animation:hopp .28s ease}
-@keyframes hopp{0%,100%{margin-top:0}45%{margin-top:-14px}}
+/* the canvas never sets the scene's size: it fills it and is redrawn when the scene changes */
+#duk{position:absolute;inset:0;display:block;width:100%;height:100%}
+#kotte{position:absolute;width:120px;height:120px;right:6px;bottom:4px;pointer-events:none;display:block}
+#kotte.hopp,#rutaKotte.hopp{animation:hopp .5s ease}
+@keyframes hopp{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
 
 #svar{display:flex;gap:10px;flex:0 0 auto}
 .svar{flex:1 1 0;min-height:76px;font-size:1.1rem;font-weight:600;line-height:1.25;padding:10px 8px;
@@ -75,20 +76,19 @@ h1{font-size:2rem;margin:.2rem 0 .4rem;letter-spacing:.5px}
 /* ---------- slutruta ---------- */
 #ruta{position:fixed;inset:0;background:var(--papper);display:grid;place-items:center;z-index:60;padding:20px}
 .ruteinre{text-align:center;max-width:520px}
-#rutaKotte svg{width:96px;height:96px;margin:0 auto 8px}
+#rutaKotte{width:150px;height:150px;display:block;margin:0 auto 8px}
 #rutaText{font-size:1.35rem;font-weight:700;margin:.4rem 0}
 #rutaSiffra{font-size:1.1rem;color:var(--damp);margin-bottom:14px}
 #rutaKnapp{min-height:64px;min-width:200px;font-size:1.5rem;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:16px;padding:14px 30px}
 
 @media (prefers-reduced-motion: reduce){
-  #kotte.hopp{animation:none}
+  #kotte.hopp,#rutaKotte.hopp{animation:none}
   .svar.pulse{animation:none;border-color:var(--guld);border-width:5px}
   .svar.felval{animation:none}
 }
 @media (max-width:700px){
   #fragText{font-size:1.08rem}
   #scen{min-height:130px}
-  #kotte{width:42px;height:42px}
   #svar{flex-direction:column;gap:8px}
   .svar{min-height:58px;font-size:1.05rem;padding:8px 10px}
 }
